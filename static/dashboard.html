@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Bhasha — Live Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body { font-family: ui-sans-serif, system-ui, sans-serif; margin: 24px; background: #0b0f17; color: #e6edf3; }
+  h1 { font-weight: 600; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; }
+  .label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.05em; }
+  .value { font-size: 28px; font-weight: 600; margin-top: 6px; }
+  .row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 16px; }
+  canvas { background: #161b22; border-radius: 12px; padding: 12px; }
+  .small { font-size: 12px; color: #8b949e; margin-top: 4px; }
+  .ok { color: #3fb950; }
+  .warn { color: #d29922; }
+  .err { color: #f85149; }
+</style>
+</head>
+<body>
+<h1>Bhasha — Live Dashboard <span class="small" id="updated"></span></h1>
+
+<div class="grid">
+  <div class="card"><div class="label">Requests (60min)</div><div class="value" id="m-count">—</div></div>
+  <div class="card"><div class="label">Error rate</div><div class="value" id="m-error">—</div></div>
+  <div class="card"><div class="label">p50 latency</div><div class="value" id="m-p50">—</div></div>
+  <div class="card"><div class="label">p95 latency</div><div class="value" id="m-p95">—</div></div>
+  <div class="card"><div class="label">p99 latency</div><div class="value" id="m-p99">—</div></div>
+</div>
+
+<div class="row">
+  <canvas id="ts"></canvas>
+  <canvas id="bylang"></canvas>
+</div>
+
+<script>
+let tsChart, langChart;
+
+function fmtPct(x) { return (x * 100).toFixed(2) + "%"; }
+
+function renderCharts(data) {
+  document.getElementById("m-count").textContent = data.request_count;
+  document.getElementById("m-error").textContent = fmtPct(data.error_rate);
+  document.getElementById("m-error").className = "value " + (data.error_rate > 0.05 ? "err" : "ok");
+  document.getElementById("m-p50").textContent = data.p50_latency_ms + " ms";
+  document.getElementById("m-p95").textContent = data.p95_latency_ms + " ms";
+  document.getElementById("m-p95").className = "value " + (data.p95_latency_ms > 8000 ? "warn" : "ok");
+  document.getElementById("m-p99").textContent = data.p99_latency_ms + " ms";
+  document.getElementById("updated").textContent = "(updated " + new Date().toLocaleTimeString() + ")";
+
+  const tsLabels = data.timeseries.map(p => new Date(p.minute_epoch * 1000).toLocaleTimeString());
+  const tsData = data.timeseries.map(p => p.count);
+  if (tsChart) tsChart.destroy();
+  tsChart = new Chart(document.getElementById("ts"), {
+    type: "line",
+    data: { labels: tsLabels, datasets: [{
+      label: "Requests / min", data: tsData, borderColor: "#58a6ff", tension: 0.3, fill: true, backgroundColor: "rgba(88,166,255,0.15)"
+    }]},
+    options: { plugins: { legend: { labels: { color: "#e6edf3" } } },
+               scales: { x: { ticks: { color: "#8b949e" } }, y: { ticks: { color: "#8b949e" }, beginAtZero: true } } }
+  });
+
+  const langs = Object.keys(data.by_language);
+  if (langChart) langChart.destroy();
+  langChart = new Chart(document.getElementById("bylang"), {
+    type: "doughnut",
+    data: { labels: langs, datasets: [{ data: langs.map(l => data.by_language[l]),
+            backgroundColor: ["#58a6ff", "#3fb950", "#d29922", "#f85149", "#bc8cff"] }] },
+    options: { plugins: { legend: { labels: { color: "#e6edf3" } } } }
+  });
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("/dashboard");
+    const data = await r.json();
+    renderCharts(data);
+  } catch (e) { console.warn(e); }
+}
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>

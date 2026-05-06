@@ -1,0 +1,165 @@
+# ============================================================
+# Bhasha — .gitignore
+# Keep secrets, large files, and machine state out of the repo.
+# ============================================================
+
+# ── Secrets ─────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+credentials.json
+
+# ── Python ──────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ── Virtual environments ────────────────────────────────────
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+.python-version
+
+# ── Testing & coverage ──────────────────────────────────────
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.cache/
+
+# ── Type checkers & linters ─────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.ruff_cache/
+.pyre/
+
+# ── Notebooks ───────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+profile_default/
+ipython_config.py
+
+# ── IDE / editors ───────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-*
+.spyderproject
+.spyproject
+
+# ── OS ──────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# ML-specific
+# ============================================================
+
+# ── Datasets (raw + processed; keep splits if small) ────────
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+# Uncomment the next 4 lines if your final splits are also too large to commit:
+# data/train.jsonl
+# data/val.jsonl
+# data/test.jsonl
+
+# ── Model artifacts (always too large for git) ──────────────
+outputs/checkpoints/
+outputs/final_adapter/
+outputs/gguf/
+outputs/merged/
+outputs/dpo/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+*.ggml
+*.onnx
+*.tflite
+
+# ── Experiment tracking ─────────────────────────────────────
+experiments/mlruns/
+experiments/mlartifacts/
+mlruns/
+mlartifacts/
+wandb/
+tensorboard/
+runs/
+
+# ── HuggingFace / Datasets cache ────────────────────────────
+.cache/
+huggingface/
+~/.cache/huggingface/
+
+# ── llama.cpp build artifacts ───────────────────────────────
+llama.cpp/
+*.dylib
+*.dll
+*.exe
+
+# ── Production artifacts ────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# ── Outputs from evaluation runs ────────────────────────────
+outputs/evaluation_results.json
+outputs/comparison_results.json
+outputs/sample_outputs.json
+
+# ── Misc ────────────────────────────────────────────────────
+*.bak
+*.tmp
+*.temp
+.env.backup
+node_modules/

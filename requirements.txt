@@ -1,0 +1,81 @@
+# ============================================================
+# Python 3.13 compatible versions — updated 2025-05
+# ============================================================
+# IMPORTANT: Read the install order below before running pip install -r requirements.txt
+#
+# Step 1 — torch (CPU-only for Ryzen without NVIDIA GPU):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#
+# Step 2 — llama-cpp-python (pre-built binary, avoids C++ compile):
+#   pip install llama-cpp-python --prefer-binary
+#
+# Step 3 — everything else:
+#   pip install -r requirements.txt
+# ============================================================
+
+# ── Core ML Training Stack ───────────────────────────────────
+# Python 3.13 requires torch >= 2.5.0
+torch>=2.5.1
+transformers>=4.46.0
+peft>=0.14.0
+datasets>=3.0.0
+trl>=0.12.0
+# bitsandbytes: Windows + Python 3.13 support added in 0.45+
+# NOTE: 4-bit NF4 training requires an NVIDIA GPU (CUDA).
+#       On CPU-only (Ryzen), this falls back to standard LoRA in fp32.
+bitsandbytes>=0.45.0
+accelerate>=1.0.0
+
+# ── Evaluation ───────────────────────────────────────────────
+evaluate>=0.4.3
+rouge-score>=0.1.2
+nltk>=3.9.0
+
+# ── Experiment Tracking ──────────────────────────────────────
+mlflow>=2.16.0
+
+# ── API Server ───────────────────────────────────────────────
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic-settings>=2.4.0
+
+# ── Tokenization ─────────────────────────────────────────────
+sentencepiece>=0.2.0
+protobuf>=4.25.3
+
+# ── Data Science ─────────────────────────────────────────────
+# Python 3.13 requires numpy >= 2.1.0 and scipy >= 1.14.0
+numpy>=2.1.0
+scipy>=1.14.0
+pandas>=2.2.3
+matplotlib>=3.9.0
+seaborn>=0.13.2
+tqdm>=4.67.0
+
+# ── Logging + Config ─────────────────────────────────────────
+structlog>=25.0.0
+python-dotenv>=1.0.1
+
+# ── Data Processing ──────────────────────────────────────────
+rapidfuzz>=3.9.0
+
+# ── LLM Providers ────────────────────────────────────────────
+# Optional: used for Groq synthetic data + LLM-as-judge eval
+# Only needed if GROQ_API_KEY is set in .env
+groq>=0.11.0
+
+# ── CPU Inference ────────────────────────────────────────────
+# Install separately with: pip install llama-cpp-python --prefer-binary
+# (avoids C++ compilation failure on Windows)
+llama-cpp-python>=0.2.90
+
+# ── Rate Limiting ────────────────────────────────────────────
+# Optional: in-memory fallback is used when Redis is not running
+redis>=5.0.7
+
+# ── Testing ──────────────────────────────────────────────────
+pytest>=8.3.0
+
+# ── Notebooks ────────────────────────────────────────────────
+jupyterlab>=4.2.0
+ipywidgets>=8.1.2
